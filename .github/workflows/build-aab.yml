@@ -11,6 +11,12 @@ jobs:
         with:
           channel: 'stable'
       - run: flutter create . --project-name pagi
+      - run: |
+          keytool -genkey -v -keystore release.keystore -alias pagi -keyalg RSA -keysize 2048 -validity 10000 -storepass pagi1234 -keypass pagi1234 -dname "CN=Pagi, OU=Pagi, O=Pagi, L=Dar es Salaam, ST=Dar es Salaam, C=TZ"
+          echo "storePassword=pagi1234" > android/key.properties
+          echo "keyPassword=pagi1234" >> android/key.properties
+          echo "keyAlias=pagi" >> android/key.properties
+          echo "storeFile=../release.keystore" >> android/key.properties
       - run: flutter build appbundle --release
       - uses: actions/upload-artifact@v4
         with:
