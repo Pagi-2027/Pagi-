@@ -1,58 +1,210 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-void main()=>runApp(PagiApp());
-class PagiApp extends StatelessWidget{ @override Widget build(BuildContext c)=>MaterialApp(debugShowCheckedModeBanner:false, theme:ThemeData.dark().copyWith(scaffoldBackgroundColor:Colors.black), home:MainPage()); }
-class MainPage extends StatefulWidget{ @override _M createState()=>_M(); }
-class _M extends State<MainPage>{
-int idx=0;
-@override Widget build(BuildContext c){
-return Scaffold(body: idx==0?Feed(): idx==2?UploadPage(): idx==4?ProfilePage(): Center(child:Text(['Home','Friends','','Inbox','Profile'][idx], style:TextStyle(fontSize:30))),
-bottomNavigationBar: BottomNavigationBar(backgroundColor:Colors.black, selectedItemColor:Colors.white, unselectedItemColor:Colors.grey, currentIndex:idx, onTap:(i)=>setState(()=>idx=i), type:BottomNavigationBarType.fixed, items:[
-BottomNavigationBarItem(icon:Icon(Icons.home), label:'Home'),
-BottomNavigationBarItem(icon:Icon(Icons.people), label:'Friends'),
-BottomNavigationBarItem(icon:Container(width:45, height:28, decoration:BoxDecoration(color:Colors.white, borderRadius:BorderRadius.circular(8), border:Border(left:BorderSide(color:Colors.cyan, width:3), right:BorderSide(color:Colors.pink, width:3))), child:Icon(Icons.add, color:Colors.black)), label:''),
-BottomNavigationBarItem(icon:Stack(children:[Icon(Icons.chat_bubble_outline), Positioned(right:0, top:0, child:CircleAvatar(radius:8, backgroundColor:Colors.red, child:Text('6', style:TextStyle(fontSize:9))))]), label:'Inbox'),
-BottomNavigationBarItem(icon:Icon(Icons.person_outline), label:'Profile'),
-]));}
+
+void main() => runApp(PagiApp());
+
+class PagiApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Pagi',
+      theme: ThemeData.dark(),
+      home: PagiHome(),
+    );
+  }
 }
-class Feed extends StatelessWidget{ @override Widget build(BuildContext c)=>PageView.builder(scrollDirection:Axis.vertical, itemCount:3, itemBuilder:(c,i)=>VideoCard(i:i)); }
-class VideoCard extends StatefulWidget{ final int i; VideoCard({required this.i}); @override _V createState()=>_V(); }
-class _V extends State<VideoCard> with SingleTickerProviderStateMixin{
-late VideoPlayerController vc; late AnimationController ac; bool liked=false; bool saved=false; bool showHeart=false; bool following=false;
-List<String> urls=['https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4','https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'];
-List<String> users=['Linda12','pagi_tz','mwanza_boy']; List<String> likes=['55.9K','125K','89.2K'];
-@override void initState(){ super.initState(); ac=AnimationController(vsync:this, duration:Duration(seconds:3))..repeat(); vc=VideoPlayerController.networkUrl(Uri.parse(urls[widget.i]))..initialize().then((_) { setState((){}); vc.setLooping(true); vc.play(); }); }
-@override void dispose(){ vc.dispose(); ac.dispose(); super.dispose(); }
-void comments(){ showModalBottomSheet(context:context, backgroundColor:Colors.white, shape:RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(12))), builder:(c)=>Container(height:400, padding:EdgeInsets.all(12), child:Column(children:[Text('Comments  1,382', style:TextStyle(color:Colors.black, fontWeight:FontWeight.bold)), ListTile(leading:CircleAvatar(child:Text('P')), title:Text('pagi_fan', style:TextStyle(color:Colors.black)), subtitle:Text('Hii ni kali sana 🔥', style:TextStyle(color:Colors.black))), ListTile(leading:CircleAvatar(child:Text('M')), title:Text('mwanza_girl', style:TextStyle(color:Colors.black)), subtitle:Text('Nimeipenda sana!', style:TextStyle(color:Colors.black)))]))); }
-Widget act(IconData ic, String t, bool on, Color col, Function f){ return GestureDetector(onTap:()=>f(), child:Column(children:[Icon(ic, size:32, color:on?col:Colors.white), SizedBox(height:4), Text(t, style:TextStyle(fontSize:12, fontWeight:FontWeight.bold)), SizedBox(height:16)])); }
-@override Widget build(BuildContext c){
-return GestureDetector(onDoubleTap:(){ setState((){ liked=true; showHeart=true; }); Future.delayed(Duration(milliseconds:800), ()=>setState(()=>showHeart=false)); }, child:Stack(children:[
-// VIDEO
-Container(color:Colors.black, child:Center(child: vc.value.isInitialized? SizedBox.expand(child:FittedBox(fit:BoxFit.cover, child:SizedBox(width:vc.value.size.width, height:vc.value.size.height, child:VideoPlayer(vc)))): CircularProgressIndicator(color:Colors.white))),
-// TOP - KAMA PICHA YAKO
-Positioned(top:38, left:12, right:12, child:Row(children:[Container(padding:EdgeInsets.symmetric(horizontal:6, vertical:2), decoration:BoxDecoration(border:Border.all(color:Colors.white), borderRadius:BorderRadius.circular(4)), child:Text('LIVE', style:TextStyle(fontSize:12, fontWeight:FontWeight.bold))), SizedBox(width:10), Text('STEM', style:TextStyle(color:Colors.white60, fontWeight:FontWeight.bold)), SizedBox(width:12), Text('Community', style:TextStyle(color:Colors.white60, fontWeight:FontWeight.bold)), SizedBox(width:12), Text('Following', style:TextStyle(color:Colors.white60, fontWeight:FontWeight.bold)), SizedBox(width:12), Column(children:[Text('For You', style:TextStyle(fontWeight:FontWeight.bold, fontSize:16)), Container(height:2, width:30, color:Colors.white)]), Spacer(), Icon(Icons.search, size:26)])),
-if(showHeart) Center(child:Icon(Icons.favorite, size:110, color:Colors.white)),
-// RIGHT - KAMA PICHA YAKO
-Positioned(bottom:90, right:10, child:Column(children:[
-Stack(clipBehavior:Clip.none, children:[CircleAvatar(radius:24, backgroundColor:Colors.orange, child:Text(users[widget.i][0], style:TextStyle(fontSize:22, fontWeight:FontWeight.bold))), Positioned(bottom:-8, left:14, child:GestureDetector(onTap:()=>setState(()=>following=!following), child:CircleAvatar(radius:10, backgroundColor:following?Colors.white:Colors.red, child:Icon(following?Icons.check:Icons.add, size:14, color:following?Colors.red:Colors.white))))]),
-SizedBox(height:22),
-act(liked?Icons.favorite:Icons.favorite_border, likes[widget.i], liked, Colors.red, ()=>setState(()=>liked=!liked)),
-act(Icons.chat_bubble, '1,382', false, Colors.white, comments),
-act(saved?Icons.bookmark:Icons.bookmark_border, '10.6K', saved, Colors.yellow, ()=>setState(()=>saved=!saved)),
-act(Icons.reply, '39.3K', false, Colors.white, (){}),
-RotationTransition(turns:ac, child:CircleAvatar(radius:20, backgroundColor:Colors.black, child:CircleAvatar(radius:14, backgroundImage:NetworkImage('https://i.pravatar.cc/100?img=12'), child:Icon(Icons.music_note, size:14, color:Colors.white)))),
-])),
-// BOTTOM LEFT - KAMA PICHA YAKO
-Positioned(bottom:8, left:10, right:80, child:Column(crossAxisAlignment:CrossAxisAlignment.start, children:[
-Container(padding:EdgeInsets.symmetric(horizontal:8, vertical:4), decoration:BoxDecoration(color:Colors.white24, borderRadius:BorderRadius.circular(6)), child:Row(mainAxisSize:MainAxisSize.min, children:[Icon(Icons.repeat, size:14), SizedBox(width:4), Text('Repost to followers', style:TextStyle(fontSize:12, fontWeight:FontWeight.bold))])),
-SizedBox(height:8), Text(users[widget.i], style:TextStyle(fontWeight:FontWeight.bold, fontSize:18)),
-SizedBox(height:6), Text('Open the "SSME" app, search for code 10821, and download its dynamic wall...more', maxLines:2, overflow:TextOverflow.ellipsis),
-SizedBox(height:4), Container(padding:EdgeInsets.symmetric(horizontal:6, vertical:2), decoration:BoxDecoration(color:Colors.white24, borderRadius:BorderRadius.circular(4)), child:Text('Paid partnership', style:TextStyle(fontSize:11))),
-SizedBox(height:6), Row(children:[Icon(Icons.music_note, size:14), SizedBox(width:4), Expanded(child:Text('Contains: SUNSHINE - H...', style:TextStyle(fontSize:13), overflow:TextOverflow.ellipsis))]),
-])),
-]));}
+
+class VideoItem {
+  final String url;
+  final String user;
+  final String desc;
+  final String music;
+  final String avatarColor;
+  VideoItem(this.url, this.user, this.desc, this.music, this.avatarColor);
 }
-class UploadPage extends StatelessWidget{ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(backgroundColor:Colors.black, title:Text('Post Video')), body:Padding(padding:EdgeInsets.all(16), child:Column(children:[Container(height:220, width:double.infinity, decoration:BoxDecoration(color:Colors.grey[900], borderRadius:BorderRadius.circular(12)), child:Column(mainAxisAlignment:MainAxisAlignment.center, children:[Icon(Icons.video_library, size:60, color:Colors.white54), SizedBox(height:10), ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red), onPressed:(){}, child:Text('Chagua Video'))])), SizedBox(height:16), TextField(maxLines:3, decoration:InputDecoration(hintText:'Andika caption... #pagi', border:OutlineInputBorder(borderRadius:BorderRadius.circular(12)))), SizedBox(height:16), SizedBox(width:double.infinity, child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red), onPressed:(){}, child:Text('POST', style:TextStyle(fontSize:18, fontWeight:FontWeight.bold))))]))); }
-class ProfilePage extends StatelessWidget{ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(backgroundColor:Colors.black, title:Text('Pagi Pagi'), centerTitle:true, actions:[IconButton(icon:Icon(Icons.menu), onPressed:()=>Navigator.push(c, MaterialPageRoute(builder:(_)=>SettingsPage())))]), body:Column(children:[SizedBox(height:16), CircleAvatar(radius:45, backgroundColor:Colors.purple, child:Text('P', style:TextStyle(fontSize:40))), SizedBox(height:8), Text('@pagi_tz', style:TextStyle(fontWeight:FontWeight.bold, fontSize:18)), Text('Karibu Pagi! 🔥 Mwanza'), SizedBox(height:10), Row(mainAxisAlignment:MainAxisAlignment.center, children:[Text('120 Following   '), Text('1.2K Followers   '), Text('55.9K Likes')]), SizedBox(height:12), Row(mainAxisAlignment:MainAxisAlignment.center, children:[ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red), onPressed:(){}, child:Text('Edit Profile')), SizedBox(width:10), ElevatedButton(onPressed:(){}, child:Text('Share Profile'))]), SizedBox(height:16), Expanded(child:GridView.builder(gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3, crossAxisSpacing:2, mainAxisSpacing:2), itemCount:6, itemBuilder:(c,i)=>Container(color:Colors.grey[900], child:Center(child:Icon(Icons.play_arrow, size:40)))))])); }
-class SettingsPage extends StatefulWidget{ @override _S createState()=>_S(); }
-class _S extends State<SettingsPage>{ bool priv=false; bool notif=true; @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(backgroundColor:Colors.black, title:Text('Settings')), body:ListView(children:[ListTile(leading:Icon(Icons.person), title:Text('Edit Profile')), SwitchListTile(secondary:Icon(Icons.lock), title:Text('Akaunti ya Siri'), value:priv, onChanged:(v)=>setState(()=>priv=v)), SwitchListTile(secondary:Icon(Icons.notifications), title:Text('Notifications'), value:notif, onChanged:(v)=>setState(()=>notif=v)), ListTile(leading:Icon(Icons.language), title:Text('Lugha'), subtitle:Text('Kiswahili')), ListTile(leading:Icon(Icons.info), title:Text('Kuhusu Pagi'), subtitle:Text('Version 1.0.0')), Padding(padding:EdgeInsets.all(16), child:ElevatedButton(style:ElevatedButton.styleFrom(backgroundColor:Colors.red), onPressed:(){}, child:Text('Log Out')))])); }
+
+final videos = [
+  VideoItem('https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4', '@pagi_official', 'Karibu Pagi! Video fupi kama TikTok 🔥 #pagi #tanzania', 'Original - Pagi', 'purple'),
+  VideoItem('https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4', '@mwanza_boy', 'Mwanza yetu! ❤️ #mwanza #pagi', 'Sound - Mwanza', 'red'),
+  VideoItem('https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', '@daresalaam', 'Dar es Salaam vibes! 🌊 #dar', 'Sound - Dar', 'blue'),
+  VideoItem('https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4', '@arusha_girl', 'Arusha safi sana! 🏔️ #arusha', 'Sound - Arusha', 'green'),
+];
+
+class PagiHome extends StatefulWidget {
+  @override
+  _PagiHomeState createState() => _PagiHomeState();
+}
+
+class _PagiHomeState extends State<PagiHome> {
+  int _index = 0;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      extendBody: true,
+      body: _index == 0 ? VideoFeed() : _index == 2 ? UploadPage() : _index == 4 ? ProfilePage() : Center(child: Text(_index == 1 ? 'Discover - Tafuta Video' : 'Inbox - Ujumbe', style: TextStyle(color: Colors.white, fontSize: 20))),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Discover'),
+          BottomNavigationBarItem(icon: Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)), child: Icon(Icons.add, color: Colors.black, size: 28)), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.inbox), label: 'Inbox'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Me'),
+        ],
+      ),
+    );
+  }
+}
+
+class VideoFeed extends StatefulWidget {
+  @override
+  _VideoFeedState createState() => _VideoFeedState();
+}
+
+class _VideoFeedState extends State<VideoFeed> {
+  late PageController _pc;
+  @override
+  void initState() { super.initState(); _pc = PageController(); }
+  @override
+  Widget build(BuildContext context) {
+    return PageView.builder(
+      scrollDirection: Axis.vertical,
+      controller: _pc,
+      itemCount: videos.length,
+      itemBuilder: (c, i) => VideoCard(v: videos[i]),
+    );
+  }
+}
+
+class VideoCard extends StatefulWidget {
+  final VideoItem v;
+  VideoCard({required this.v});
+  @override
+  _VideoCardState createState() => _VideoCardState();
+}
+
+class _VideoCardState extends State<VideoCard> with SingleTickerProviderStateMixin {
+  VideoPlayerController? _c;
+  bool liked = false;
+  bool isFollowing = false;
+  int likes = 1250;
+  bool showComment = false;
+  bool showHeart = false;
+  final _commentCtrl = TextEditingController();
+  List<String> comments = ['Safi sana! 🔥', 'Pagi ni moto! ❤️'];
+
+  @override
+  void initState() {
+    super.initState();
+    _c = VideoPlayerController.networkUrl(Uri.parse(widget.v.url))
+      ..initialize().then((_) { setState(() {}); _c!.setLooping(true); _c!.play(); });
+  }
+  @override
+  void dispose() { _c?.dispose(); super.dispose(); }
+
+  void _doubleTapLike() {
+    setState(() { if (!liked) { liked = true; likes++; } showHeart = true; });
+    Future.delayed(Duration(milliseconds: 800), () { if (mounted) setState(() => showHeart = false); });
+  }
+
+  Color _getColor() {
+    if (widget.v.avatarColor == 'red') return Colors.red;
+    if (widget.v.avatarColor == 'blue') return Colors.blue;
+    if (widget.v.avatarColor == 'green') return Colors.green;
+    return Colors.purple;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onDoubleTap: _doubleTapLike,
+      onTap: () { if (_c!.value.isPlaying) _c!.pause(); else _c!.play(); },
+      child: Stack(
+        children: [
+          Container(color: Colors.black, child: _c != null && _c!.value.isInitialized ? SizedBox.expand(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: _c!.value.size.width, height: _c!.value.size.height, child: VideoPlayer(_c!)))) : Center(child: CircularProgressIndicator(color: Colors.white))),
+          // TOP BAR KAMA TIKTOK
+          Positioned(top: 50, left: 0, right: 0, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('Following', style: TextStyle(color: Colors.grey, fontSize: 16)),
+            SizedBox(width: 8), Container(width: 1, height: 14, color: Colors.grey),
+            SizedBox(width: 8), Text('For You', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+          ])),
+          // HEART KUBWA KATIKATI - DOUBLE TAP
+          if (showHeart) Center(child: Icon(Icons.favorite, color: Colors.white.withOpacity(0.9), size: 110)),
+          // MAELEZO CHINI KUSHOTO
+          Positioned(left: 12, bottom: 90, right: 90, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.v.user, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+            SizedBox(height: 8),
+            Text(widget.v.desc, style: TextStyle(color: Colors.white)),
+            SizedBox(height: 10),
+            Row(children: [Icon(Icons.music_note, color: Colors.white, size: 16), SizedBox(width: 6), Expanded(child: Text(widget.v.music, style: TextStyle(color: Colors.white), overflow: TextOverflow.ellipsis))]),
+          ])),
+          // BUTTONS KULIA KAMA TIKTOK
+          Positioned(right: 10, bottom: 90, child: Column(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              CircleAvatar(radius: 26, backgroundColor: _getColor(), child: Text(widget.v.user[1].toUpperCase(), style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold))),
+              Positioned(bottom: -8, left: 0, right: 0, child: GestureDetector(onTap: () => setState(() => isFollowing = !isFollowing), child: Center(child: Container(width: 22, height: 22, decoration: BoxDecoration(color: isFollowing ? Colors.white : Colors.red, shape: BoxShape.circle), child: Icon(isFollowing ? Icons.check : Icons.add, color: isFollowing ? Colors.red : Colors.white, size: 16))))),
+            ]),
+            SizedBox(height: 20),
+            GestureDetector(onTap: () => setState(() { liked = !liked; likes += liked ? 1 : -1; }), child: Column(children: [Icon(Icons.favorite, color: liked ? Colors.red : Colors.white, size: 32), Text('$likes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))])),
+            SizedBox(height: 16),
+            GestureDetector(onTap: () => setState(() => showComment = true), child: Column(children: [Icon(Icons.comment, color: Colors.white, size: 32), Text('${comments.length}', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold))])),
+            SizedBox(height: 16),
+            Column(children: [Icon(Icons.share, color: Colors.white, size: 32), Text('Share', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))]),
+            SizedBox(height: 16),
+            // DISC INAYOZUNGUKA KAMA TIKTOK
+            Container(width: 42, height: 42, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 6), color: Colors.black), child: Icon(Icons.music_note, color: Colors.white, size: 18)),
+          ])),
+          if (showComment) Positioned(left: 0, right: 0, bottom: 0, height: 380, child: Container(decoration: BoxDecoration(color: Color(0xFF1A1A1A), borderRadius: BorderRadius.vertical(top: Radius.circular(16))), child: Column(children: [
+            Padding(padding: EdgeInsets.all(12), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('Comments (${comments.length})', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), GestureDetector(onTap: () => setState(() => showComment = false), child: Icon(Icons.close, color: Colors.white))])),
+            Expanded(child: ListView(children: comments.map((cm) => ListTile(leading: CircleAvatar(backgroundColor: Colors.grey, child: Icon(Icons.person, color: Colors.white)), title: Text(cm, style: TextStyle(color: Colors.white)))).toList())),
+            Padding(padding: EdgeInsets.all(8), child: Row(children: [Expanded(child: TextField(controller: _commentCtrl, style: TextStyle(color: Colors.white), decoration: InputDecoration(hintText: 'Andika comment...', hintStyle: TextStyle(color: Colors.grey), filled: true, fillColor: Colors.black26, border: OutlineInputBorder(borderRadius: BorderRadius.circular(20))))), IconButton(icon: Icon(Icons.send, color: Colors.red), onPressed: () { if (_commentCtrl.text.isNotEmpty) setState(() { comments.add(_commentCtrl.text); _commentCtrl.clear(); }); })])),
+          ]))),
+        ],
+      ),
+    );
+  }
+}
+
+class UploadPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Icon(Icons.video_call, size: 80, color: Colors.white),
+      SizedBox(height: 16),
+      Text('Upload Video Yako', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+      SizedBox(height: 12),
+      Text('Chagua video kutoka simu yako', style: TextStyle(color: Colors.grey)),
+      SizedBox(height: 20),
+      ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: Text('Chagua Video', style: TextStyle(color: Colors.white))),
+    ]));
+  }
+}
+
+class ProfilePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      SizedBox(height: 60),
+      CircleAvatar(radius: 45, backgroundColor: Colors.purple, child: Text('P', style: TextStyle(fontSize: 40, color: Colors.white))),
+      SizedBox(height: 12),
+      Text('@pagi_official', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+      SizedBox(height: 8),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('120 Following  ', style: TextStyle(color: Colors.white)), Text('12.5K Followers  ', style: TextStyle(color: Colors.white)), Text('340 Likes', style: TextStyle(color: Colors.white))]),
+      SizedBox(height: 20),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.red), onPressed: () {}, child: Text('Edit Profile', style: TextStyle(color: Colors.white))),
+        SizedBox(width: 10),
+        ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: Colors.grey[800]), onPressed: () {}, child: Text('Share Profile', style: TextStyle(color: Colors.white))),
+      ]),
+      SizedBox(height: 20),
+      Expanded(child: GridView.count(crossAxisCount: 3, children: List.generate(6, (i) => Container(margin: EdgeInsets.all(2), color: Colors.grey[800], child: Icon(Icons.play_arrow, color: Colors.white))))),
+    ]);
+  }
+}
