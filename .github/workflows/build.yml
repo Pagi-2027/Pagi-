@@ -1,17 +1,25 @@
-name: Build Pagi APK
-on: [push]
+name: Build Pagi AAB
+on:
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - run: flutter create . --project-name pagi --org com.pagi.app --platforms android
+      - name: Make Release Key
+        run: |
+          keytool -genkeypair -v -keystore android/app/release.keystore -alias pagi -keyalg RSA -keysize 2048 -validity 10000 -storepass pagi1234 -keypass pagi1234 -dname "CN=Pagi, OU=Pagi, O=Pagi, L=Mwanza, ST=Mwanza, C=TZ"
+          printf "storePassword=pagi1234\nkeyPassword=pagi1234\nkeyAlias=pagi\nstoreFile=release.keystore\n" > android/key.properties
       - run: flutter pub get
-      - run: flutter build apk --release
+      - run: flutter build appbundle --release
       - uses: actions/upload-artifact@v4
         with:
-          name: pagi-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: pagi-aab-signed
+          path: build/app/outputs/bundle/release/app-release.aab
