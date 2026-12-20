@@ -13,10 +13,14 @@ jobs:
       - name: Create Release Keystore
         run: |
           keytool -genkeypair -v -keystore release.keystore -alias pagi -keyalg RSA -keysize 2048 -validity 10000 -storepass pagi1234 -keypass pagi1234 -dname "CN=Pagi, OU=Pagi, O=Pagi, L=Mwanza, ST=Mwanza, C=TZ"
-      - name: Build Signed AAB
+      - name: Build Signed Release AAB for Google Play
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/release.keystore -Pandroid.injected.signing.store.password=pagi1234 -Pandroid.injected.signing.key.alias=pagi -Pandroid.injected.signing.key.password=pagi1234
+          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/release.keystore -Pandroid.injected.signing.store.password=pagi1234 -Pandroid.injected.signing.key.alias=pagi -Pandroid.injected.signing.key.password=pagi1234 --stacktrace
+      - name: Verify AAB is Signed Release
+        run: |
+          ls -lh app/build/outputs/bundle/release/app-release.aab
+          keytool -list -v -keystore release.keystore -storepass pagi1234 | grep -i sha256
       - uses: actions/upload-artifact@v4
         with:
           name: pagi-aab-signed
