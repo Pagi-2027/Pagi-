@@ -10,9 +10,18 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - run: chmod +x gradlew
-      - run: ./gradlew bundleRelease
+      - name: Create Release Keystore
+        run: |
+          keytool -genkeypair -v -keystore release.keystore -alias pagi -keyalg RSA -keysize 2048 -validity 10000 -storepass pagi1234 -keypass pagi1234 -dname "CN=Pagi, OU=Pagi, O=Pagi, L=Mwanza, ST=Mwanza, C=TZ"
+      - name: Build Signed AAB
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease -Pandroid.injected.signing.store.file=$PWD/release.keystore -Pandroid.injected.signing.store.password=pagi1234 -Pandroid.injected.signing.key.alias=pagi -Pandroid.injected.signing.key.password=pagi1234
       - uses: actions/upload-artifact@v4
         with:
-          name: pagi-aab
+          name: pagi-aab-signed
           path: app/build/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pagi-keystore-KEEP-THIS
+          path: release.keystore
